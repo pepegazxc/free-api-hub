@@ -1,6 +1,7 @@
 package com.github.pepega.authentication.user.service;
 
 import com.github.pepega.authentication.exception.exceptions.EmailAlreadyExistException;
+import com.github.pepega.authentication.exception.exceptions.EmailValidateException;
 import com.github.pepega.authentication.exception.exceptions.UsernameAlreadyExistException;
 import com.github.pepega.authentication.user.dto.AuthTokens;
 import com.github.pepega.authentication.user.dto.RegistrationRequest;
@@ -109,6 +110,20 @@ public class AuthenticationTest {
         when(usersRepository.existsByUsername(request.username().trim().toLowerCase(Locale.ROOT))).thenReturn(true);
 
         assertThrows(UsernameAlreadyExistException.class,
+                () -> authService.register(request));
+    }
+
+    @Test
+    void failed_shouldThrowEmailValidateException(){
+        byte[] cipherBytes = "cipher".getBytes(StandardCharsets.UTF_8);
+        byte[] emailHash = "email-hash".getBytes(StandardCharsets.UTF_8);
+
+        when(stringEncryptor.encrypt("test@x.com"))
+                .thenReturn(Base64.getEncoder().encodeToString(cipherBytes));
+        when(hashService.hash("test@x.com")).thenReturn(emailHash);
+        when(domainValidatorService.isEmailDomainValid(any(String.class))).thenReturn(false);
+
+        assertThrows(EmailValidateException.class,
                 () -> authService.register(request));
     }
 
