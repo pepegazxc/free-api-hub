@@ -1,6 +1,7 @@
 package com.github.pepega.authentication.user.service;
 
 import com.github.pepega.authentication.exception.exceptions.EmailAlreadyExistException;
+import com.github.pepega.authentication.exception.exceptions.EmailValidateException;
 import com.github.pepega.authentication.exception.exceptions.UsernameAlreadyExistException;
 import com.github.pepega.authentication.security.service.HashService;import com.github.pepega.authentication.user.dto.AuthTokens;import com.github.pepega.authentication.user.dto.RegistrationRequest;
 import com.github.pepega.authentication.user.entity.UserEntity;
@@ -61,7 +62,7 @@ public class AuthService {
     }
 
     private void checkForExistences(String email, byte[] hashEmail, String username){
-        domainValidatorService.isEmailDomainValid(email);
+        if(!domainValidatorService.isEmailDomainValid(email)) throw new EmailValidateException("Something went wrong while checking email domain");
         if(usersRepository.existsByHashEmail(hashEmail)) throw new EmailAlreadyExistException();
         if(usersRepository.existsByUsername(username)) throw new UsernameAlreadyExistException(username);
     }
