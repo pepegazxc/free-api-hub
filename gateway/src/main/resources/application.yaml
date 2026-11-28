@@ -2,21 +2,14 @@ server:
   port: 8080
 
 spring:
-
   application:
     name: gateway
 
-  main:
-    banner-mode: off
-
-  threads:
-    virtual:
-      enabled: true
-
-  http:
-    clients:
-      connect-timeout: 5s
-      read-timeout: 10s
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${PUBLIC_KEY_URL:http://localhost:8081:/api/v1/auth/public-key}
 
   cloud:
     gateway:
@@ -30,3 +23,15 @@ spring:
                 - Path=api/v1/auth/**
               filters:
                 - StripPrefix=2
+
+  main:
+    banner-mode: off
+
+  threads:
+    virtual:
+      enabled: true
+
+  http:
+    clients:
+      connect-timeout: 5s
+      read-timeout: 10s
