@@ -12,4 +12,6 @@ public interface UsersRepository extends JpaRepository<UserEntity, Long> {
     Boolean existsByUsername(String username);
     Boolean existsByHashEmail(byte[] hashEmail);
     Optional<UserEntity> findById(UUID id);
+
+    Optional<UserEntity> getUserEntitiesByHashEmail(byte[] hashEmail);
 }

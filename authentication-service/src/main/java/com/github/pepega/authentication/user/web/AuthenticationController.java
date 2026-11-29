@@ -30,7 +30,14 @@ public class AuthenticationController {
 
     @PostMapping("/login")
     public ResponseEntity<Void> login(@Valid @RequestBody LoginRequest request){
-        return null;
+        log.info("Authenticating user: {}", request.email());
+
+        AuthTokens tokens = authService.login(request);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .header(HttpHeaders.SET_COOKIE, cookie.accessCookie(tokens.accessToken()).toString())
+                .header(HttpHeaders.SET_COOKIE, cookie.refreshCookie(tokens.refreshToken()).toString())
+                .build();
     }
 
     @PostMapping("/logout")
@@ -40,13 +47,13 @@ public class AuthenticationController {
 
     @PostMapping("/registration")
     public ResponseEntity<Void> registration(@Valid @RequestBody RegistrationRequest request){
-        log.info("Registering user: {}", request.username());
+        log.info("Registering user: {}", request.email());
 
-        AuthTokens token = authService.register(request);
+        AuthTokens tokens = authService.register(request);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .header(HttpHeaders.SET_COOKIE, cookie.accessCookie(token.accessToken()).toString())
-                .header(HttpHeaders.SET_COOKIE, cookie.refreshCookie(token.refreshToken()).toString())
+                .header(HttpHeaders.SET_COOKIE, cookie.accessCookie(tokens.accessToken()).toString())
+                .header(HttpHeaders.SET_COOKIE, cookie.refreshCookie(tokens.refreshToken()).toString())
                 .build();
     }
 
