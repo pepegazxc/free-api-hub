@@ -2,6 +2,7 @@ package com.github.pepega.authentication.user.web;
 
 import com.github.pepega.authentication.security.cookie.AuthCookieFactory;
 import com.github.pepega.authentication.user.dto.AuthTokens;
+import com.github.pepega.authentication.user.dto.LoginRequest;
 import com.github.pepega.authentication.user.dto.RegistrationRequest;
 import com.github.pepega.authentication.user.service.AuthService;
 import com.github.pepega.authentication.user.service.JwtService;
@@ -26,6 +27,16 @@ public class AuthenticationController {
     private final AuthCookieFactory cookie;
     private final JwtService jwtService;
     private final PublicKey publicKey;
+
+    @PostMapping("/login")
+    public ResponseEntity<Void> login(@Valid @RequestBody LoginRequest request){
+        return null;
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(){
+        return null;
+    }
 
     @PostMapping("/registration")
     public ResponseEntity<Void> registration(@Valid @RequestBody RegistrationRequest request){

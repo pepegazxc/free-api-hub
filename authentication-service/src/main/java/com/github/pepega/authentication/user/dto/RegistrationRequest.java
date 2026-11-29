@@ -20,6 +20,6 @@ public record  RegistrationRequest (
 
     @Override
     public String toString(){
-        return "Request for registration from user " + username;
+        return "Request for registration from user " + email;
     }
 }
