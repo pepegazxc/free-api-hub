@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Base64;
-import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +32,4 @@ public class UserService implements UserDetailsService {
         return new CustomUserDetails(user);
     }
 
-    private String normalizeString(String value){
-        return value.trim().toLowerCase(Locale.ROOT);
-    }
 }

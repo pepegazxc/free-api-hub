@@ -68,7 +68,7 @@ public class AuthService{
 
         authenticateUser(user);
 
-        return jwtService.saveTokens(user);
+        return jwtService.saveTokenForRegistered(user);
     }
 
     public AuthTokens login(LoginRequest request){
@@ -80,7 +80,7 @@ public class AuthService{
         CustomUserDetails userDetails = (CustomUserDetails) auth.getPrincipal();
         UserEntity user = userDetails.getUserEntity();
 
-        return jwtService.saveTokens(user);
+        return jwtService.saveTokenForAuthenticatedUser(user);
     }
 
     private void authenticateUser(UserEntity user){

@@ -27,12 +27,24 @@ public class JwtService {
     private final JwtVerifier jwtVerifier;
     private final UsersRepository usersRepository;
 
-    public AuthTokens saveTokens(UserEntity user){
-        UUID userid = user.getId();
-        String accessToken = jwtIssuer.generateAccessToken(userid);
-        String refreshToken = jwtIssuer.generateRefreshToken(userid);
+    public AuthTokens saveTokenForRegistered(UserEntity user){
+        UUID userId = user.getId();
+        String accessToken = jwtIssuer.generateAccessToken(userId);
+        String refreshToken = jwtIssuer.generateRefreshToken(userId);
 
-        redisService.saveRefreshToken(userid, refreshToken);
+        redisService.saveRefreshToken(userId, refreshToken);
+
+        return new AuthTokens(
+                accessToken, refreshToken
+        );
+    }
+
+    public AuthTokens saveTokenForAuthenticatedUser(UserEntity user){
+        UUID userId = user.getId();
+        String accessToken = jwtIssuer.generateAccessToken(userId);
+        String refreshToken = jwtIssuer.generateRefreshToken(userId);
+
+        redisService.rotateRefreshToken(userId, refreshToken);
 
         return new AuthTokens(
                 accessToken, refreshToken

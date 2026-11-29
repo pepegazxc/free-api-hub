@@ -55,7 +55,7 @@ public class JwtServiceTest {
             when(jwtIssuer.generateRefreshToken(userId)).thenReturn(refreshToken);
             when(user.getId()).thenReturn(userId);
 
-            AuthTokens result = jwtService.saveTokens(user);
+            AuthTokens result = jwtService.saveTokenForRegistered(user);
 
             assertNotNull(result);
             assertEquals("refresh-token", result.refreshToken());

@@ -60,7 +60,7 @@ public class AuthenticationTest {
                 .thenReturn(Base64.getEncoder().encodeToString(cipherBytes));
         when(hashService.hash("test@x.com")).thenReturn(emailHash);
         when(passwordEncoder.encode("secret")).thenReturn("password-hash");
-        when(jwtService.saveTokens(any(UserEntity.class))).thenReturn(new AuthTokens(
+        when(jwtService.saveTokenForRegistered(any(UserEntity.class))).thenReturn(new AuthTokens(
                 "accessToken", "refreshToken"
         ));
         when(domainValidatorService.isEmailDomainValid(any(String.class))).thenReturn(true);

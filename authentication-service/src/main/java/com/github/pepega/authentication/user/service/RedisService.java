@@ -32,6 +32,15 @@ public class RedisService {
         log.info("Saved refresh token userId={}", userId);
     }
 
+    public void rotateRefreshToken(UUID userId, String refreshToken){
+        String key = REFRESH_TOKEN_PREFIX + userId;
+
+        byte[] hashToken = hashService.hash(refreshToken);
+
+        redisTemplate.opsForValue().set(key, hashToken, jwtProperties.refreshTtl());
+        log.info("Saved new refresh token for authenticated user={}", userId);
+    }
+
     public boolean rotateRefreshToken(UUID userId, String newToken,String oldToken){
         String key = REFRESH_TOKEN_PREFIX + userId;
 
