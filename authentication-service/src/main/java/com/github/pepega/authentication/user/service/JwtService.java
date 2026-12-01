@@ -1,6 +1,5 @@
 package com.github.pepega.authentication.user.service;
 
-import com.github.pepega.authentication.exception.exceptions.TokenRotateException;
 import com.github.pepega.authentication.exception.exceptions.UserNotFoundException;
 import com.github.pepega.authentication.exception.exceptions.UserStatusException;
 import com.github.pepega.authentication.security.jwt.JwtIssuer;
@@ -73,7 +72,6 @@ public class JwtService {
 
         if (!rotated){
             redisService.deleteToken(userId);
-            throw new TokenRotateException();
         }
 
         return new AuthTokens(
@@ -91,7 +89,8 @@ public class JwtService {
         boolean result = redisService.revokeToken(userId, jti, ttl);
 
         if (!result){
-            throw new IllegalStateException();
+            log.warn("Something went wrong while revoking tokens. User={}, jti={}", userId, jti);
+            redisService.deleteToken(userId);
         }
     }
 }

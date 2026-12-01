@@ -90,4 +90,5 @@ public class AuthenticationController {
     public String getPublicKey(){
         return Base64.getEncoder().encodeToString(publicKey.getEncoded());
     }
+
 }

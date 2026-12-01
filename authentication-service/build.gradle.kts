@@ -54,6 +54,8 @@ dependencies {
         // caching
     implementation("org.springframework.boot:spring-boot-starter-cache")
 
+    // aop
+    implementation("org.springframework.boot:spring-boot-starter-aop")
 }
 
 tasks.withType<Test> {

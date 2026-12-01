@@ -25,6 +25,7 @@ public class RedisScriptConfig {
     public RedisScript<Long> logoutScript(){
         return buildScript(logoutScriptPath, Long.class);
     }
+
     private <T> RedisScript<T> buildScript(String path, Class<T> resultType){
         DefaultRedisScript<T> script = new DefaultRedisScript<>();
         script.setLocation(new ClassPathResource(path));

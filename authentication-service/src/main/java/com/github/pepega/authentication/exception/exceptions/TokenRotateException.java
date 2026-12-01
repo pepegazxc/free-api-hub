@@ -7,7 +7,7 @@ public class TokenRotateException extends AppException {
     public TokenRotateException() {
         super(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                "Couldn't refresh tokens",
+                "Couldn't refresh tokens. Your session has been deleted, please login or register again",
                 "Something went wrong while rotating jwt tokens",
                 "Couldn't refresh tokens",
                 ExceptionCode.COULDNT_REFRESH_TOKENS
