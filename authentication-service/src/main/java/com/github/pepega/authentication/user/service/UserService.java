@@ -2,7 +2,6 @@ package com.github.pepega.authentication.user.service;
 
 import com.github.pepega.authentication.exception.exceptions.UserNotFoundException;
 import com.github.pepega.authentication.security.service.CustomUserDetails;
-import com.github.pepega.authentication.security.service.HashService;
 import com.github.pepega.authentication.user.entity.UserEntity;
 import com.github.pepega.authentication.user.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +18,6 @@ import java.util.Base64;
 public class UserService implements UserDetailsService {
 
     private final UsersRepository usersRepository;
-    private final HashService hashService;
 
     @Transactional(readOnly = true)
     @Override

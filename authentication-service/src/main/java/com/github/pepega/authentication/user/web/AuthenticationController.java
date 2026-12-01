@@ -22,6 +22,8 @@ import java.util.Base64;
 @RequestMapping("api/v1/auth")
 @RequiredArgsConstructor
 public class AuthenticationController {
+    private static final String COOKIE_ACCESS_TOKEN_NAME="access_token";
+    private static final String COOKIE_REFRESH_TOKEN_NAME="refresh_token";
 
     private final AuthService authService;
     private final AuthCookieFactory cookie;
@@ -41,8 +43,19 @@ public class AuthenticationController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(){
-        return null;
+    public ResponseEntity<Void> logout(
+            @CookieValue(name = COOKIE_ACCESS_TOKEN_NAME, required = false) String accessToken
+    ){
+        if (accessToken == null || accessToken.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        authService.logout(accessToken);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .header(HttpHeaders.SET_COOKIE, cookie.clearRefresh().toString())
+                .header(HttpHeaders.SET_COOKIE, cookie.clearAccess().toString())
+                .build();
     }
 
     @PostMapping("/registration")
@@ -59,7 +72,7 @@ public class AuthenticationController {
 
     @PostMapping("/refresh")
     public ResponseEntity<Void> refreshTokens(
-            @CookieValue(name = "refresh_token", required = false) String refreshToken
+            @CookieValue(name = COOKIE_REFRESH_TOKEN_NAME, required = false) String refreshToken
     ){
         if (refreshToken == null || refreshToken.isBlank()){
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

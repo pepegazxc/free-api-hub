@@ -80,4 +80,18 @@ public class JwtService {
                 newAccessToken, newRefreshToken
         );
     }
+
+    public void revokeToken(String cookieAccessToken){
+        TokenPayload accessTokenPayload = jwtVerifier.parse(cookieAccessToken, TokenType.ACCESS_TOKEN);
+        UUID userId = accessTokenPayload.userId();
+        UUID jti = accessTokenPayload.jti();
+        long ttl = jwtVerifier.getExpirationTime(cookieAccessToken) - System.currentTimeMillis();
+        log.info("Revoking token for user={}, jti={}", userId, jti);
+
+        boolean result = redisService.revokeToken(userId, jti, ttl);
+
+        if (!result){
+            throw new IllegalStateException();
+        }
+    }
 }

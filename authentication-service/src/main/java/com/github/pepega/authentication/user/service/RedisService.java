@@ -8,6 +8,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,9 +17,11 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RedisService {
     private static final String REFRESH_TOKEN_PREFIX="refresh_token:";
+    private static final String BACKLIST_TOKEN_PREFIX="backlist:";
 
     private final RedisTemplate<String, byte[]> redisTemplate;
-    private final RedisScript<Long> rotateRefreshTokenScript;
+    private final RedisScript<Long> rotateTokenScript;
+    private final RedisScript<Long> logoutScript;
     private final JwtProperties jwtProperties;
     private final HashService hashService;
 
@@ -48,12 +51,25 @@ public class RedisService {
        byte[] newHashToken = hashService.hash(newToken);
 
        Long result = redisTemplate.execute(
-               rotateRefreshTokenScript,
+               rotateTokenScript,
                List.of(key),
                oldHashToken, newHashToken, jwtProperties.refreshTtl().toMillis()
        );
 
        return Long.valueOf(1).equals(result);
+    }
+
+    public boolean revokeToken(UUID userId, UUID jti, long ttl){
+        String refreshKey = REFRESH_TOKEN_PREFIX + userId;
+        String backlistKey = BACKLIST_TOKEN_PREFIX + jti;
+
+        Long result = redisTemplate.execute(
+                logoutScript,
+                List.of(refreshKey, backlistKey),
+                ttl
+        );
+
+        return Long.valueOf(1).equals(result);
     }
 
     public void deleteToken(UUID userId){

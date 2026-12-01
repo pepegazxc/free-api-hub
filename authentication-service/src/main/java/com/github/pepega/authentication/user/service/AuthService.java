@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.UUID;
 
 @Service
 @Slf4j
@@ -81,6 +82,11 @@ public class AuthService{
         UserEntity user = userDetails.getUserEntity();
 
         return jwtService.saveTokenForAuthenticatedUser(user);
+    }
+
+    public void logout(String cookieAccessToken){
+        SecurityContextHolder.clearContext();
+        jwtService.revokeToken(cookieAccessToken);
     }
 
     private void authenticateUser(UserEntity user){

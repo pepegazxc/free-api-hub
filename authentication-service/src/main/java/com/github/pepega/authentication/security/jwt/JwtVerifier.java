@@ -5,14 +5,12 @@ import com.github.pepega.authentication.exception.exceptions.WrongTokenTypeExcep
 import com.github.pepega.authentication.security.model.TokenPayload;
 import com.github.pepega.authentication.security.model.TokenType;
 import com.github.pepega.authentication.security.config.JwtProperties;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.JwtException;
-import io.jsonwebtoken.JwtParser;
-import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.security.PublicKey;
+import java.util.Date;
 import java.util.UUID;
 
 @Component
@@ -49,6 +47,17 @@ public class JwtVerifier {
         } catch (JwtException | IllegalArgumentException e){
             log.error("Jwt token exception occurred: message={}", e.getMessage(), e);
             throw new InvalidTokenException("Invalid token");
+        }
+    }
+
+    public long getExpirationTime(String token){
+        try{
+            Claims claims = parser.parseSignedClaims(token).getPayload();
+            Date expiration = claims.getExpiration();
+            return expiration != null ? expiration.getTime(): 0L;
+        }catch (ExpiredJwtException e){
+            log.warn("Jwt token already expired", e.getMessage(), e);
+            return 0L;
         }
     }
 

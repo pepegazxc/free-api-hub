@@ -74,6 +74,11 @@ spring:
 app:
   hash:
     hmac-key: ${HMAC_KEY}
+  redis:
+    scripts:
+      rotate-tokens: resources/scripts/rotate_refresh_token_redis.lua
+      logout: resources/scripts/logout_redis.lua
+
 
 jwt:
   issuer: auth-service

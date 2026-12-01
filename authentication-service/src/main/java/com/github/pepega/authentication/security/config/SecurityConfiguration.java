@@ -44,7 +44,8 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "api/v1/auth/registration"
+                                "api/v1/auth/registration",
+                                "api/v1/auth/logout"
                         )
                         .permitAll()
                         .anyRequest().authenticated()

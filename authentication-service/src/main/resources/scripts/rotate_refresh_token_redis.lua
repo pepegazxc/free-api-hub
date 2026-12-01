@@ -1,5 +1,5 @@
 -- Author: pepega
--- Description: Make a script for making a redis do two commands (delete, get and set) in one move
+-- Description: Make a script for making redis to do two commands (delete, get and set) in a one move
 
 local current = redis.call('GET', KEYS[1])
 
