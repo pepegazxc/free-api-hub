@@ -88,11 +88,12 @@ public class JwtService {
         long ttl = jwtVerifier.getExpirationTime(cookieAccessToken) - System.currentTimeMillis();
         log.info("Revoking token for user={}, jti={}", userId, jti);
 
-        boolean result = redisService.revokeToken(userId, jti, ttl);
-
-        if (!result){
+        try{
+            redisService.revokeToken(userId, jti, ttl);
+        }catch (Throwable ex){
             log.warn("Something went wrong while revoking tokens. User={}, jti={}", userId, jti);
             redisService.deleteToken(userId);
+            throw ex;
         }
     }
 }
