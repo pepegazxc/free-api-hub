@@ -9,6 +9,7 @@ import org.mockito.Answers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.cache.autoconfigure.CacheProperties;
 import org.springframework.data.redis.core.RedisTemplate;
 import com.github.pepega.authentication.security.config.JwtProperties;
 import org.springframework.data.redis.core.script.RedisScript;
@@ -29,7 +30,9 @@ public class RedisServiceTest {
     @Mock(answer =  Answers.RETURNS_DEEP_STUBS)
     private RedisTemplate<String, byte[]> redisTemplate;
     @Mock
-    private RedisScript<Long> redisScript;
+    private RedisScript<Long> rotateTokenScript;
+    @Mock
+    private RedisScript<Long> logoutScript;
 
     private JwtProperties jwtProperties;
 
@@ -39,7 +42,7 @@ public class RedisServiceTest {
     @BeforeEach
     void setUp(){
         jwtProperties = new JwtProperties("test", Duration.ofMinutes(15), Duration.ofDays(30), "keyPr", "keyPb");
-        redisService = new RedisService(redisTemplate,redisScript, jwtProperties, hashService);
+        redisService = new RedisService(redisTemplate, rotateTokenScript, logoutScript, jwtProperties, hashService);
     }
 
     @Test

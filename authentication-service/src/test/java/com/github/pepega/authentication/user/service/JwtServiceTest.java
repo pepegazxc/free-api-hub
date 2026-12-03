@@ -10,12 +10,12 @@ import com.github.pepega.authentication.user.model.ProfileStatus;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import com.github.pepega.authentication.security.jwt.JwtIssuer;
 import com.github.pepega.authentication.security.jwt.JwtVerifier;
 import com.github.pepega.authentication.user.repository.UsersRepository;
 import com.github.pepega.authentication.user.dto.AuthTokens;
+import org.springframework.data.redis.core.script.RedisScript;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -26,17 +26,27 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class JwtServiceTest {
 
-    @Mock JwtIssuer jwtIssuer;
-    @Mock JwtVerifier jwtVerifier;
-    @Mock RedisService redisService;
-    @Mock UsersRepository usersRepository;
+    @Mock
+    JwtIssuer jwtIssuer;
+    @Mock
+    JwtVerifier jwtVerifier;
+    @Mock
+    RedisService redisService;
+    @Mock
+    UsersRepository usersRepository;
+    @Mock
+    private RedisScript<Long> rotateTokenScript;
+    @Mock
+    private RedisScript<Long> logoutScript;
 
     private JwtService jwtService;
+
+
 
     UUID userId = UUID.randomUUID();
 
     @BeforeEach
-    void setUp(){
+    void setUp() {
         jwtService = new JwtService(jwtIssuer, redisService, jwtVerifier, usersRepository);
     }
 
@@ -46,7 +56,7 @@ public class JwtServiceTest {
     class SuccessTests {
 
         @Test
-        void success_saveTokens_shouldSuccessSaveTokens(){
+        void success_saveTokens_shouldSuccessSaveTokens() {
             UserEntity user = mock(UserEntity.class);
             String refreshToken = "refresh-token";
             String accessToken = "access-token";
@@ -64,7 +74,7 @@ public class JwtServiceTest {
         }
 
         @Test
-        void success_rotateTokens_shouldSuccessRotateTokens(){
+        void success_rotateTokens_shouldSuccessRotateTokens() {
             TokenPayload payload = new TokenPayload(
                     userId, TokenType.REFRESH_TOKEN, UUID.randomUUID()
             );
@@ -89,10 +99,10 @@ public class JwtServiceTest {
 
     @Nested
     @DisplayName("Failed")
-    class FailedTests{
+    class FailedTests {
 
         @Test
-        void failed_rotateTokens_shouldReturnUserNotFoundException(){
+        void failed_rotateTokens_shouldReturnUserNotFoundException() {
             TokenPayload payload = new TokenPayload(
                     userId, TokenType.REFRESH_TOKEN, UUID.randomUUID()
             );
@@ -107,7 +117,7 @@ public class JwtServiceTest {
         }
 
         @Test
-        void failed_rotateTokens_shouldReturnUserStatusException(){
+        void failed_rotateTokens_shouldReturnUserStatusException() {
             TokenPayload payload = new TokenPayload(
                     userId, TokenType.REFRESH_TOKEN, UUID.randomUUID()
             );
@@ -123,7 +133,7 @@ public class JwtServiceTest {
         }
 
         @Test
-        void failed_rotateTokens_shouldReturnTokenRotateException(){
+        void failed_rotateTokens_shouldReturnTokenRotateException() {
             TokenPayload payload = new TokenPayload(
                     userId, TokenType.REFRESH_TOKEN, UUID.randomUUID()
             );
@@ -134,7 +144,8 @@ public class JwtServiceTest {
             when(jwtIssuer.generateRefreshToken(userId)).thenReturn(refreshToken);
             when(jwtVerifier.parse(oldRefreshToken, TokenType.REFRESH_TOKEN)).thenReturn(payload);
             when(usersRepository.findById(userId)).thenReturn(Optional.of(user));
-            when(redisService.rotateRefreshToken(userId, refreshToken, oldRefreshToken)).thenReturn(false);
+            when(redisService.rotateRefreshToken(userId, refreshToken, oldRefreshToken))
+                    .thenThrow(new TokenRotateException());
 
             assertThrows(TokenRotateException.class,
                     () -> jwtService.rotateTokens(oldRefreshToken));

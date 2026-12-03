@@ -1,5 +1,6 @@
 package com.github.pepega.authentication.user.service;
 
+import com.github.pepega.authentication.exception.exceptions.TokenRotateException;
 import com.github.pepega.authentication.exception.exceptions.UserNotFoundException;
 import com.github.pepega.authentication.exception.exceptions.UserStatusException;
 import com.github.pepega.authentication.security.jwt.JwtIssuer;
@@ -66,12 +67,13 @@ public class JwtService {
         String newAccessToken = jwtIssuer.generateAccessToken(userId);
         String newRefreshToken = jwtIssuer.generateRefreshToken(userId);
 
-        boolean rotated = redisService.rotateRefreshToken(
-                userId, newRefreshToken, refreshToken
-        );
-
-        if (!rotated){
+        try {
+            redisService.rotateRefreshToken(
+                    userId, newRefreshToken, refreshToken
+            );
+        }catch (TokenRotateException ex) {
             redisService.deleteToken(userId);
+            throw ex;
         }
 
         return new AuthTokens(
