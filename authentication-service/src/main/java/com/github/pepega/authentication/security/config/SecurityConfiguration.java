@@ -2,6 +2,7 @@ package com.github.pepega.authentication.security.config;
 
 import com.github.pepega.authentication.security.jwt.JwtAuthenticationFilter;
 import com.github.pepega.authentication.security.jwt.JwtVerifier;
+import com.github.pepega.authentication.security.service.CustomOAuth2UserService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -31,7 +32,8 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,
-                                           JwtVerifier jwtVerifier) throws Exception{
+                                           JwtVerifier jwtVerifier,
+                                           CustomOAuth2UserService customOAuth2UserService) throws Exception{
         http
                 .cors(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
@@ -57,6 +59,10 @@ public class SecurityConfiguration {
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(cookieBearerTokenResolver())
                         .jwt(jwt -> {})
+                )
+                .oauth2Login(oauth2 -> oauth2
+                        .userInfoEndpoint(userInfo -> userInfo
+                                .userService(customOAuth2UserService))
                 );
 
         return http.build();

@@ -1,5 +1,5 @@
 package com.github.pepega.authentication.user.model;
 
 public enum ProviderName {
-    GOOGLE, GITHUB, LOCAL
+    GOOGLE, GITHUB, LOCAL, YANDEX
 }
