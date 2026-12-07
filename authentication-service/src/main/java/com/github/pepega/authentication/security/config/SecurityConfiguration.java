@@ -1,5 +1,6 @@
 package com.github.pepega.authentication.security.config;
 
+import com.github.pepega.authentication.security.handler.AuthenticationOAuth2SuccessHandler;
 import com.github.pepega.authentication.security.jwt.JwtAuthenticationFilter;
 import com.github.pepega.authentication.security.jwt.JwtVerifier;
 import com.github.pepega.authentication.security.service.CustomOAuth2UserService;
@@ -33,7 +34,8 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,
                                            JwtVerifier jwtVerifier,
-                                           CustomOAuth2UserService customOAuth2UserService) throws Exception{
+                                           CustomOAuth2UserService customOAuth2UserService,
+                                           AuthenticationOAuth2SuccessHandler successHandler) throws Exception{
         http
                 .cors(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
@@ -63,6 +65,7 @@ public class SecurityConfiguration {
                 .oauth2Login(oauth2 -> oauth2
                         .userInfoEndpoint(userInfo -> userInfo
                                 .userService(customOAuth2UserService))
+                        .successHandler(successHandler)
                 );
 
         return http.build();
