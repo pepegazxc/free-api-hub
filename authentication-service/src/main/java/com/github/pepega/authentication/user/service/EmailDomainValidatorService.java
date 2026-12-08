@@ -1,6 +1,5 @@
 package com.github.pepega.authentication.user.service;
 
-import com.github.pepega.authentication.exception.exceptions.EmailValidateException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

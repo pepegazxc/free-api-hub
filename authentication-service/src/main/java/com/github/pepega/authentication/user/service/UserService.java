@@ -25,7 +25,7 @@ public class UserService implements UserDetailsService {
         byte[] emailHash = Base64.getDecoder().decode(email);
 
         UserEntity user = usersRepository.getUserEntitiesByHashEmail(emailHash)
-                .orElseThrow(() -> new UserNotFoundException("Login user by email"));
+                .orElseThrow(() -> new UserNotFoundException("Couldn't find user by email"));
 
         return new CustomUserDetails(user);
     }
