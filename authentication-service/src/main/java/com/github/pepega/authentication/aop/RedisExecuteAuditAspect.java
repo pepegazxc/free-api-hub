@@ -70,16 +70,12 @@ public class RedisExecuteAuditAspect {
         }
 
         if (Long.valueOf(0).equals(result) || Boolean.FALSE.equals(result) || result == null) {
-            TokenRotateException exception = new TokenRotateException();
-
             log.warn(
                     "Rotate token redis script failed. Result={}, Args={}",
                     result,
                     Arrays.deepToString(Arrays.copyOfRange(args, 1, args.length)),
-                    exception
+                    new RuntimeException("Trace")
             );
-
-            throw exception;
         }
 
         return result;

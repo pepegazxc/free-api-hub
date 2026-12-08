@@ -33,6 +33,7 @@ public class JwtService {
         String refreshToken = jwtIssuer.generateRefreshToken(userId);
 
         redisService.saveRefreshToken(userId, refreshToken);
+        log.info("Saved refresh token userId={}", userId);
 
         return new AuthTokens(
                 accessToken, refreshToken
@@ -45,6 +46,7 @@ public class JwtService {
         String refreshToken = jwtIssuer.generateRefreshToken(userId);
 
         redisService.rotateRefreshToken(userId, refreshToken);
+        log.info("Saved new refresh token for authenticated user={}", userId);
 
         return new AuthTokens(
                 accessToken, refreshToken
@@ -67,13 +69,13 @@ public class JwtService {
         String newAccessToken = jwtIssuer.generateAccessToken(userId);
         String newRefreshToken = jwtIssuer.generateRefreshToken(userId);
 
-        try {
-            redisService.rotateRefreshToken(
+
+        boolean result = redisService.rotateRefreshToken(
                     userId, newRefreshToken, refreshToken
             );
-        }catch (TokenRotateException ex) {
+        if (Boolean.FALSE.equals(result)){
             redisService.deleteToken(userId);
-            throw ex;
+            throw new TokenRotateException();
         }
 
         return new AuthTokens(
@@ -88,12 +90,11 @@ public class JwtService {
         long ttl = jwtVerifier.getExpirationTime(cookieAccessToken) - System.currentTimeMillis();
         log.info("Revoking token for user={}, jti={}", userId, jti);
 
-        try{
-            redisService.revokeToken(userId, jti, ttl);
-        }catch (Throwable ex){
+        boolean result = redisService.revokeToken(userId, jti, ttl);
+
+        if (Boolean.FALSE.equals(result)) {
             log.warn("Something went wrong while revoking tokens. User={}, jti={}", userId, jti);
             redisService.deleteToken(userId);
-            throw ex;
         }
     }
 }
