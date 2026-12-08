@@ -18,6 +18,7 @@ import com.github.pepega.authentication.user.dto.AuthTokens;
 import org.springframework.data.redis.core.script.RedisScript;
 
 import java.util.Optional;
+import java.util.Random;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -95,6 +96,23 @@ public class JwtServiceTest {
             assertEquals("access-token", result.accessToken());
             assertEquals("refresh-token", result.refreshToken());
         }
+
+        @Test
+        void success_revokeToken_shouldSuccessfullyRevokeToken() {
+            String cookieAccessToken = "access-token";
+            UUID jti = UUID.randomUUID();
+            TokenPayload payload = new TokenPayload(userId, TokenType.ACCESS_TOKEN, jti);
+            long expirationTime = System.currentTimeMillis() + 60_000L;
+
+            when(jwtVerifier.parse(cookieAccessToken, TokenType.ACCESS_TOKEN)).thenReturn(payload);
+            when(jwtVerifier.getExpirationTime(cookieAccessToken)).thenReturn(expirationTime);
+            when(redisService.revokeToken(eq(userId), eq(jti), anyLong())).thenReturn(true);
+
+            jwtService.revokeToken(cookieAccessToken);
+
+            verify(redisService).revokeToken(eq(userId), eq(jti), longThat(ttl -> ttl > 0 && ttl <= 60_000L));
+            verify(redisService, never()).deleteToken(userId);
+        }
     }
 
     @Nested
@@ -149,6 +167,22 @@ public class JwtServiceTest {
 
             assertThrows(TokenRotateException.class,
                     () -> jwtService.rotateTokens(oldRefreshToken));
+
+            verify(redisService).deleteToken(userId);
+        }
+
+        @Test
+        void failed_revokeToken_shouldDeleteToken(){
+            String cookieAccessToken = "access-token";
+            UUID jti = UUID.randomUUID();
+            TokenPayload payload = new TokenPayload(userId, TokenType.ACCESS_TOKEN, jti);
+            long expirationTime = System.currentTimeMillis() + 60_000L;
+
+            when(jwtVerifier.parse(cookieAccessToken, TokenType.ACCESS_TOKEN)).thenReturn(payload);
+            when(jwtVerifier.getExpirationTime(cookieAccessToken)).thenReturn(expirationTime);
+            when(redisService.revokeToken(eq(userId), eq(jti), anyLong())).thenReturn(false);
+
+            jwtService.revokeToken(cookieAccessToken);
 
             verify(redisService).deleteToken(userId);
         }

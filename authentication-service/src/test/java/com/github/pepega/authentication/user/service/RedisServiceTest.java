@@ -55,8 +55,6 @@ public class RedisServiceTest {
         when(redisTemplate.opsForValue().setIfAbsent(key, hashedToken, jwtProperties.refreshTtl()))
                 .thenReturn(true);
 
-
-
         assertDoesNotThrow(() ->  redisService.saveRefreshToken(userId, token));
         verify(redisTemplate.opsForValue()).setIfAbsent(key, hashedToken, jwtProperties.refreshTtl());
     }
