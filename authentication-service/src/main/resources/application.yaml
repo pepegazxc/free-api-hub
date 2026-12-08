@@ -28,7 +28,6 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
-
     hikari:
       maximum-pool-size: 5
       minimum-idle: 2
@@ -95,7 +94,6 @@ app:
     scripts:
       rotate-tokens: resources/scripts/rotate_refresh_token_redis.lua
       logout: resources/scripts/logout_redis.lua
-
 
 jwt:
   issuer: auth-service
