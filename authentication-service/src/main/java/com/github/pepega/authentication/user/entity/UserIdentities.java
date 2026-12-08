@@ -1,7 +1,6 @@
 package com.github.pepega.authentication.user.entity;
 
 import com.github.pepega.authentication.exception.exceptions.EmptyProviderId;
-import com.github.pepega.authentication.exception.exceptions.EmptyProviderName;
 import com.github.pepega.authentication.exception.exceptions.EmptyValueException;
 import com.github.pepega.authentication.user.model.ProviderName;
 import jakarta.persistence.*;
@@ -41,7 +40,9 @@ public class UserIdentities {
     private Instant createdAt;
 
     public static UserIdentities registerLocal(UserEntity user){
-        if (user == null) throw  new EmptyValueException("User cannot be empty", "UserEntity");
+        if (user == null) {
+            throw  new EmptyValueException("User cannot be empty", "UserEntity");
+        }
 
         UserIdentities userIdentities = new UserIdentities();
         userIdentities.user = user;
@@ -51,8 +52,12 @@ public class UserIdentities {
         return userIdentities;
     }
     public static UserIdentities registerYandex(UserEntity user, String id){
-        if (id == null || id.isBlank()) throw new EmptyProviderId();
-        if (user == null) throw  new EmptyValueException("User cannot be empty", "UserEntity");
+        if (id == null || id.isBlank()) {
+            throw new EmptyProviderId();
+        }
+        if (user == null){
+            throw  new EmptyValueException("User cannot be empty", "UserEntity");
+        }
 
         UserIdentities userIdentities = new UserIdentities();
         userIdentities.user = user;
