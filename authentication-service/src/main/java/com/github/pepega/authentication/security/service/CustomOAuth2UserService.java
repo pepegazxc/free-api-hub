@@ -35,6 +35,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     @Override
     @Transactional
     public OAuth2User loadUser(OAuth2UserRequest request) throws OAuth2AuthenticationException {
+        log.info("Processing user registration via OAuth2 provider");
         OAuth2User oAuth2User = super.loadUser(request);
         Map<String, Object> userMap = oAuth2User.getAttributes();
 
@@ -56,6 +57,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 userIdentitiesRepository.findByProviderAndProviderUserId(providerName, providerId);
 
         if (existingUser.isPresent()){
+            log.info("Found existing user with provider={}. User provider id={}", providerName, providerId);
             return existingUser.get().getUser();
         }
 
@@ -75,6 +77,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 providerId
         );
         userIdentitiesRepository.saveAndFlush(userIdentities);
+        log.info("Registered new user via OAuth2. Provider={}, user provider id={}, user id={}", providerName, providerId, user.getId());
 
         return user;
     }
