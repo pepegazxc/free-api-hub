@@ -145,7 +145,7 @@ public class JwtServiceTest {
             when(jwtVerifier.parse(oldRefreshToken, TokenType.REFRESH_TOKEN)).thenReturn(payload);
             when(usersRepository.findById(userId)).thenReturn(Optional.of(user));
             when(redisService.rotateRefreshToken(userId, refreshToken, oldRefreshToken))
-                    .thenThrow(new TokenRotateException());
+                    .thenReturn(false);
 
             assertThrows(TokenRotateException.class,
                     () -> jwtService.rotateTokens(oldRefreshToken));
