@@ -13,6 +13,8 @@ import com.github.pepega.authentication.user.repository.UsersRepository;
 import com.github.pepega.authentication.user.repository.UserIdentitiesRepository;
 import org.jasypt.encryption.StringEncryptor;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -51,81 +53,85 @@ public class AuthenticationTest {
         );
     }
 
-    @Test
-    void success_shouldSuccessfullyRegisterNewUser() {
-        byte[] cipherBytes = "cipher".getBytes(StandardCharsets.UTF_8);
-        byte[] emailHash = "email-hash".getBytes(StandardCharsets.UTF_8);
+    @Nested
+    @DisplayName("Test for the register method")
+    class RegisterTest {
 
-        when(stringEncryptor.encrypt("test@x.com"))
-                .thenReturn(Base64.getEncoder().encodeToString(cipherBytes));
-        when(hashService.hash("test@x.com")).thenReturn(emailHash);
-        when(passwordEncoder.encode("secret")).thenReturn("password-hash");
-        when(jwtService.saveTokenForRegistered(any(UserEntity.class))).thenReturn(new AuthTokens(
-                "accessToken", "refreshToken"
-        ));
-        when(domainValidatorService.isEmailDomainValid(any(String.class))).thenReturn(true);
+        @Test
+        void success_shouldSuccessfullyRegisterNewUser() {
+            byte[] cipherBytes = "cipher".getBytes(StandardCharsets.UTF_8);
+            byte[] emailHash = "email-hash".getBytes(StandardCharsets.UTF_8);
 
-        authService.register(request);
+            when(stringEncryptor.encrypt("test@x.com"))
+                    .thenReturn(Base64.getEncoder().encodeToString(cipherBytes));
+            when(hashService.hash("test@x.com")).thenReturn(emailHash);
+            when(passwordEncoder.encode("secret")).thenReturn("password-hash");
+            when(jwtService.saveTokenForRegistered(any(UserEntity.class))).thenReturn(new AuthTokens(
+                    "accessToken", "refreshToken"
+            ));
+            when(domainValidatorService.isEmailDomainValid(any(String.class))).thenReturn(true);
 
-        ArgumentCaptor<UserEntity> userEntityCaptor = ArgumentCaptor.forClass(UserEntity.class);
-        ArgumentCaptor<UserIdentities> userIdentitiesCaptor = ArgumentCaptor.forClass(UserIdentities.class);
-        verify(userIdentitiesRepository).saveAndFlush(userIdentitiesCaptor.capture());
-        verify(usersRepository).saveAndFlush(userEntityCaptor.capture());
-        UserEntity savedUser = userEntityCaptor.getValue();
-        UserIdentities savedIdentities = userIdentitiesCaptor.getValue();
+            authService.register(request);
 
-        assertEquals(ProviderName.LOCAL, savedIdentities.getProvider());
-        assertEquals(savedUser, savedIdentities.getUser());
-        assertEquals("test", savedUser.getUsername());
-        assertArrayEquals(emailHash, savedUser.getHashEmail());
-        assertArrayEquals(cipherBytes, savedUser.getCipherEmail());
-        assertEquals("password-hash", savedUser.getHashPassword());
+            ArgumentCaptor<UserEntity> userEntityCaptor = ArgumentCaptor.forClass(UserEntity.class);
+            ArgumentCaptor<UserIdentities> userIdentitiesCaptor = ArgumentCaptor.forClass(UserIdentities.class);
+            verify(userIdentitiesRepository).saveAndFlush(userIdentitiesCaptor.capture());
+            verify(usersRepository).saveAndFlush(userEntityCaptor.capture());
+            UserEntity savedUser = userEntityCaptor.getValue();
+            UserIdentities savedIdentities = userIdentitiesCaptor.getValue();
+
+            assertEquals(ProviderName.LOCAL, savedIdentities.getProvider());
+            assertEquals(savedUser, savedIdentities.getUser());
+            assertEquals("test", savedUser.getUsername());
+            assertArrayEquals(emailHash, savedUser.getHashEmail());
+            assertArrayEquals(cipherBytes, savedUser.getCipherEmail());
+            assertEquals("password-hash", savedUser.getHashPassword());
+        }
+
+        @Test
+        void failed_shouldThrowEmailAlreadyExistException() {
+            byte[] cipherBytes = "cipher".getBytes(StandardCharsets.UTF_8);
+            byte[] emailHash = "email-hash".getBytes(StandardCharsets.UTF_8);
+
+            when(stringEncryptor.encrypt("test@x.com"))
+                    .thenReturn(Base64.getEncoder().encodeToString(cipherBytes));
+            when(hashService.hash("test@x.com")).thenReturn(emailHash);
+            when(domainValidatorService.isEmailDomainValid(any(String.class))).thenReturn(true);
+            when(usersRepository.existsByHashEmail(emailHash)).thenReturn(true);
+
+            assertThrows(EmailAlreadyExistException.class,
+                    () -> authService.register(request));
+        }
+
+        @Test
+        void failed_shouldThrowUsernameAlreadyExistException() {
+            byte[] cipherBytes = "cipher".getBytes(StandardCharsets.UTF_8);
+            byte[] emailHash = "email-hash".getBytes(StandardCharsets.UTF_8);
+
+            when(stringEncryptor.encrypt("test@x.com"))
+                    .thenReturn(Base64.getEncoder().encodeToString(cipherBytes));
+            when(hashService.hash("test@x.com")).thenReturn(emailHash);
+            when(domainValidatorService.isEmailDomainValid(any(String.class))).thenReturn(true);
+            when(usersRepository.existsByHashEmail(emailHash)).thenReturn(false);
+            when(usersRepository.existsByUsername(request.username().trim().toLowerCase(Locale.ROOT))).thenReturn(true);
+
+            assertThrows(UsernameAlreadyExistException.class,
+                    () -> authService.register(request));
+        }
+
+        @Test
+        void failed_shouldThrowEmailValidateException() {
+            byte[] cipherBytes = "cipher".getBytes(StandardCharsets.UTF_8);
+            byte[] emailHash = "email-hash".getBytes(StandardCharsets.UTF_8);
+
+            when(stringEncryptor.encrypt("test@x.com"))
+                    .thenReturn(Base64.getEncoder().encodeToString(cipherBytes));
+            when(hashService.hash("test@x.com")).thenReturn(emailHash);
+            when(domainValidatorService.isEmailDomainValid(any(String.class))).thenReturn(false);
+
+            assertThrows(EmailValidateException.class,
+                    () -> authService.register(request));
+        }
     }
-
-    @Test
-    void failed_shouldThrowEmailAlreadyExistException(){
-        byte[] cipherBytes = "cipher".getBytes(StandardCharsets.UTF_8);
-        byte[] emailHash = "email-hash".getBytes(StandardCharsets.UTF_8);
-
-        when(stringEncryptor.encrypt("test@x.com"))
-                .thenReturn(Base64.getEncoder().encodeToString(cipherBytes));
-        when(hashService.hash("test@x.com")).thenReturn(emailHash);
-        when(domainValidatorService.isEmailDomainValid(any(String.class))).thenReturn(true);
-        when(usersRepository.existsByHashEmail(emailHash)).thenReturn(true);
-
-        assertThrows(EmailAlreadyExistException.class,
-                () -> authService.register(request));
-    }
-
-    @Test
-    void failed_shouldThrowUsernameAlreadyExistException(){
-        byte[] cipherBytes = "cipher".getBytes(StandardCharsets.UTF_8);
-        byte[] emailHash = "email-hash".getBytes(StandardCharsets.UTF_8);
-
-        when(stringEncryptor.encrypt("test@x.com"))
-                .thenReturn(Base64.getEncoder().encodeToString(cipherBytes));
-        when(hashService.hash("test@x.com")).thenReturn(emailHash);
-        when(domainValidatorService.isEmailDomainValid(any(String.class))).thenReturn(true);
-        when(usersRepository.existsByHashEmail(emailHash)).thenReturn(false);
-        when(usersRepository.existsByUsername(request.username().trim().toLowerCase(Locale.ROOT))).thenReturn(true);
-
-        assertThrows(UsernameAlreadyExistException.class,
-                () -> authService.register(request));
-    }
-
-    @Test
-    void failed_shouldThrowEmailValidateException(){
-        byte[] cipherBytes = "cipher".getBytes(StandardCharsets.UTF_8);
-        byte[] emailHash = "email-hash".getBytes(StandardCharsets.UTF_8);
-
-        when(stringEncryptor.encrypt("test@x.com"))
-                .thenReturn(Base64.getEncoder().encodeToString(cipherBytes));
-        when(hashService.hash("test@x.com")).thenReturn(emailHash);
-        when(domainValidatorService.isEmailDomainValid(any(String.class))).thenReturn(false);
-
-        assertThrows(EmailValidateException.class,
-                () -> authService.register(request));
-    }
-
 
 }
