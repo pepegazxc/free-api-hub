@@ -1,4 +1,4 @@
-package com.github.pepega.authentication.user.service;
+package com.github.pepega.authentication.unit.service.user;
 
 import com.github.pepega.authentication.exception.exceptions.EmailAlreadyExistException;
 import com.github.pepega.authentication.exception.exceptions.EmailValidateException;
@@ -11,6 +11,9 @@ import com.github.pepega.authentication.user.entity.UserIdentities;
 import com.github.pepega.authentication.user.model.ProviderName;
 import com.github.pepega.authentication.user.repository.UsersRepository;
 import com.github.pepega.authentication.user.repository.UserIdentitiesRepository;
+import com.github.pepega.authentication.user.service.AuthService;
+import com.github.pepega.authentication.user.service.EmailDomainValidatorService;
+import com.github.pepega.authentication.user.service.JwtService;
 import org.jasypt.encryption.StringEncryptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,8 +41,10 @@ public class AuthenticationTest {
     @Mock StringEncryptor stringEncryptor;
     @Mock UsersRepository usersRepository;
     @Mock UserIdentitiesRepository userIdentitiesRepository;
-    @Mock EmailDomainValidatorService domainValidatorService;
-    @Mock JwtService jwtService;
+    @Mock
+    EmailDomainValidatorService domainValidatorService;
+    @Mock
+    JwtService jwtService;
 
     RegistrationRequest request;
 

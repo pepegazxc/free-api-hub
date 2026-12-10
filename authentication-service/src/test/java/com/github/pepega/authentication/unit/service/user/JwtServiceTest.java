@@ -1,4 +1,4 @@
-package com.github.pepega.authentication.user.service;
+package com.github.pepega.authentication.unit.service.user;
 
 import com.github.pepega.authentication.exception.exceptions.TokenRotateException;
 import com.github.pepega.authentication.exception.exceptions.UserNotFoundException;
@@ -7,6 +7,8 @@ import com.github.pepega.authentication.security.model.TokenPayload;
 import com.github.pepega.authentication.security.model.TokenType;
 import com.github.pepega.authentication.user.entity.UserEntity;
 import com.github.pepega.authentication.user.model.ProfileStatus;
+import com.github.pepega.authentication.user.service.JwtService;
+import com.github.pepega.authentication.user.service.RedisService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -18,7 +20,6 @@ import com.github.pepega.authentication.user.dto.AuthTokens;
 import org.springframework.data.redis.core.script.RedisScript;
 
 import java.util.Optional;
-import java.util.Random;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;

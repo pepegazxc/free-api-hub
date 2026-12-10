@@ -1,5 +1,7 @@
-package com.github.pepega.authentication.user.service;
+package com.github.pepega.authentication.unit.service.user;
 
+import com.github.pepega.authentication.user.service.DnsLookUpService;
+import com.github.pepega.authentication.user.service.EmailDomainValidatorService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -12,7 +14,8 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class EmailDomainValidatorTest {
 
-    @Mock DnsLookUpService dnsLookUpService;
+    @Mock
+    DnsLookUpService dnsLookUpService;
 
     @InjectMocks
     EmailDomainValidatorService emailDomainValidatorService;

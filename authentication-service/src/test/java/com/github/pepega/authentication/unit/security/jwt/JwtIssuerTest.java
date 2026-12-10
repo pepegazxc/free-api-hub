@@ -1,6 +1,6 @@
-package com.github.pepega.authentication.security.jwt;
+package com.github.pepega.authentication.unit.security.jwt;
 
-import io.jsonwebtoken.Claims;
+import com.github.pepega.authentication.security.jwt.JwtIssuer;import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import org.junit.jupiter.api.*;
 import com.github.pepega.authentication.security.config.JwtProperties;

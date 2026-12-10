@@ -1,5 +1,7 @@
-package com.github.pepega.authentication.security.jwt;
+package com.github.pepega.authentication.unit.security.jwt;
 
+import com.github.pepega.authentication.security.jwt.JwtAuthenticationFilter;
+import com.github.pepega.authentication.security.jwt.JwtVerifier;
 import com.github.pepega.authentication.security.model.TokenPayload;
 import com.github.pepega.authentication.security.model.TokenType;
 import org.junit.jupiter.api.AfterEach;

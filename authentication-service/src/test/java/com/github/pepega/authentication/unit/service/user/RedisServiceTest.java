@@ -1,7 +1,8 @@
-package com.github.pepega.authentication.user.service;
+package com.github.pepega.authentication.unit.service.user;
 
 import com.github.pepega.authentication.exception.exceptions.RefreshTokenAlreadySavedException;
 import com.github.pepega.authentication.security.service.HashService;
+import com.github.pepega.authentication.user.service.RedisService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,7 +10,6 @@ import org.mockito.Answers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.cache.autoconfigure.CacheProperties;
 import org.springframework.data.redis.core.RedisTemplate;
 import com.github.pepega.authentication.security.config.JwtProperties;
 import org.springframework.data.redis.core.script.RedisScript;

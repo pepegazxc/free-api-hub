@@ -1,4 +1,4 @@
-package com.github.pepega.authentication.user.service;
+package com.github.pepega.authentication.unit.service.user;
 
 import com.github.pepega.authentication.security.service.HashService;
 import org.junit.jupiter.api.Test;
