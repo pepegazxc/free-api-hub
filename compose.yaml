@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5433:5432"
+      - "5432:5432"
     volumes:
       - ./postgres_data:/var/lib/postgresql
     healthcheck:
@@ -25,15 +25,23 @@ services:
     container_name: redis-container
     restart: always
     ports:
+<<<<<<< HEAD
 <<<<<<< .merge_file_MMsZqE
       - "6379:6379"
 =======
       - 6379:6379
 >>>>>>> .merge_file_RAwlVU
+=======
+<<<<<<< Updated upstream
+      - 6379:6379
+=======
+      - "6379:6379"
+>>>>>>> Stashed changes
+>>>>>>> devops
     volumes:
       - ./redis_data:/data
     healthcheck:
-      test: [CMD, redis-cli, ping]
+      test: ["CMD", "redis-cli", "ping"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -45,7 +53,7 @@ services:
     container_name: kafka
     restart: always
     ports:
-      - 9092:9092
+      - "9092:9092"
     volumes:
       - ./kafka_data:/var/lib/kafka/data
     environment:
@@ -62,7 +70,14 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
+<<<<<<< HEAD
   # Kafka
   kafka:
     image: apache/kafka:latest
@@ -85,3 +100,9 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
 
+=======
+<<<<<<< Updated upstream
+=======
+ 
+>>>>>>> Stashed changes
+>>>>>>> devops
