@@ -1,7 +1,9 @@
-package com.github.pepega.authentication.security.jwt;
+package com.github.pepega.authentication.unit.security.jwt;
 
 import com.github.pepega.authentication.exception.exceptions.InvalidTokenException;
 import com.github.pepega.authentication.exception.exceptions.WrongTokenTypeException;
+import com.github.pepega.authentication.security.jwt.JwtIssuer;
+import com.github.pepega.authentication.security.jwt.JwtVerifier;
 import com.github.pepega.authentication.security.model.TokenPayload;
 import com.github.pepega.authentication.security.model.TokenType;
 import io.jsonwebtoken.*;
