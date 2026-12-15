@@ -25,11 +25,7 @@ services:
     container_name: redis-container
     restart: always
     ports:
-<<<<<<< Updated upstream
-      - 6379:6379
-=======
       - "6379:6379"
->>>>>>> Stashed changes
     volumes:
       - ./redis_data:/data
     healthcheck:
@@ -68,8 +64,3 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
-
-<<<<<<< Updated upstream
-=======
- 
->>>>>>> Stashed changes
