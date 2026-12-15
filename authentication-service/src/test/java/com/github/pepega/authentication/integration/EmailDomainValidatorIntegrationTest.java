@@ -27,7 +27,6 @@ public class EmailDomainValidatorIntegrationTest {
     void failed_shouldReturnFalseForInvalidEmailDomain(){
         boolean result = domainValidator.isEmailDomainValid("example@example.ru");
 
-        assertFalse(result
-        );
+        assertFalse(result);
     }
 }
