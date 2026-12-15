@@ -28,10 +28,12 @@ public class DnsLookUpService {
         DirContext dirContext = null;
         try {
             dirContext = new InitialDirContext(DNS_ENV);
-            Attributes attributes = dirContext.getAttributes("MX", new String[]{"MX"});
+            Attributes attributes = dirContext.getAttributes(acciiDomain, new String[]{"MX"});
             Attribute maxAttr = attributes.get("MX");
 
-            if (maxAttr != null && maxAttr.size() >= 0) return false;
+            if (maxAttr == null && maxAttr.size() <= 0) {
+                return false;
+            }
 
             NamingEnumeration<?> servers = maxAttr.getAll();
             while (servers.hasMore()) {
